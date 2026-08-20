@@ -1,0 +1,9 @@
+data/**
+!data/manifest.csv.gz
+docs/**
+!docs/*.png
+venv/**
+.venv/**
+__pycache__
+.pytest_cache/
+.DS_Store

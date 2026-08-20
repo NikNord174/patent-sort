@@ -1,0 +1,48 @@
+# The corpus is rebuilt from the archived final release of PatentsView
+# (retired March 2026, folded into USPTO's Open Data Portal), mirrored
+# on Zenodo with a DOI. The mirror is frozen at 2024-12-31, so unlike
+# archive-sort the end of the window is pinned by the source itself.
+source:
+  zenodo_record: "15783125"
+  base_url: https://zenodo.org/api/records
+  files:
+    - g_patent.tsv.zip
+    - g_patent_abstract.tsv.zip
+    - g_cpc_current.tsv.zip
+    - g_assignee_disambiguated.tsv.zip
+    - g_location_disambiguated.tsv.zip
+
+# Y02 tagging is sparse before 2010 (the scheme rolled out around
+# then), and the mirror ends at 2024-12-31. Grant dates, inclusive.
+window:
+  start: 2010-01-01
+  end: 2024-12-31
+
+# Calendar cuts, not fractions: train is the past, hyperparameters and
+# calibration are fitted on the validation year, and the test year
+# stays untouched until the final table. A shuffled split appears only
+# as the comparison arm in the drift experiment, never as the result.
+split:
+  val_start: 2023-01-01
+  test_start: 2024-01-01
+
+# The linear model, plain on purpose: word unigrams, no imbalance
+# handling. Every later change must pay for itself against this build.
+model:
+  min_df: 5                 # a term must appear in 5+ abstracts to count
+  max_iter: 1000            # lbfgs cap; it converges well before this
+
+# The eight classes are the CPC Y02 subclasses: climate-mitigation
+# technology areas, assigned by patent examiners. The label is the
+# patent's single Y02 subclass; patents carrying more than one distinct
+# Y02 subclass (14.6% of Y02 patents) are dropped at dataset build,
+# with the dropped share reported.
+classes:
+  - Y02A                    # adaptation to climate change
+  - Y02B                    # buildings: lighting, heating, appliances
+  - Y02C                    # CO2 capture and storage
+  - Y02D                    # energy-efficient computing and networks
+  - Y02E                    # energy: solar, wind, hydrogen, storage
+  - Y02P                    # clean production: industry, agriculture
+  - Y02T                    # transport: EVs, engines, aviation
+  - Y02W                    # waste: recycling, wastewater
