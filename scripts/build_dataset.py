@@ -35,6 +35,8 @@ def main() -> None:
           f"({multi / total:.1%})")
     print(f"dropped, outside the window: {stats['outside_window']}")
     print(f"dropped, missing abstract: {stats['missing_abstract']}")
+    print(f"dropped, family duplicate abstract: "
+          f"{stats['duplicate_abstract']}")
     print(f"kept: {stats['kept']}")
     print(dataset["label"].value_counts().to_string())
 

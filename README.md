@@ -19,19 +19,23 @@ cost:
 
 | class | technology area | patents |
 |---|---|---|
-| Y02E | energy: solar, wind, hydrogen, storage | 94,135 |
-| Y02T | transport: EVs, engines, aviation | 75,349 |
-| Y02D | energy-efficient computing and networks | 52,335 |
-| Y02P | clean production: industry, agriculture | 41,425 |
-| Y02B | buildings: lighting, heating, appliances | 32,849 |
-| Y02A | adaptation to climate change | 30,821 |
-| Y02W | waste: recycling, wastewater | 8,700 |
-| Y02C | CO2 capture and storage | 2,571 |
+| Y02E | energy: solar, wind, hydrogen, storage | 83,195 |
+| Y02T | transport: EVs, engines, aviation | 69,294 |
+| Y02D | energy-efficient computing and networks | 41,160 |
+| Y02P | clean production: industry, agriculture | 35,321 |
+| Y02B | buildings: lighting, heating, appliances | 27,906 |
+| Y02A | adaptation to climate change | 21,973 |
+| Y02W | waste: recycling, wastewater | 7,361 |
+| Y02C | CO2 capture and storage | 2,211 |
 
-338,185 patents granted 2010–2024, imbalance 37:1. Patents carrying
-more than one distinct Y02 subclass (14.6%) are dropped — they are
-disproportionately the interdisciplinary ones, which is a real
-limitation, reported rather than hidden.
+288,421 patents granted 2010–2024, imbalance 38:1. Two measured
+drops, reported rather than hidden. Patents carrying more than one
+distinct Y02 subclass (14.6%) are ambiguous ground truth — they are
+disproportionately the interdisciplinary ones. Patents whose abstract
+repeats an earlier patent verbatim (49,764) are family continuations:
+before the dedup, 20.2% of the test year carried text already granted
+earlier, which would have turned a fifth of the test set into a
+memory test.
 
 ## Data
 
