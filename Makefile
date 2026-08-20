@@ -2,13 +2,16 @@
 # make eda ARGS="--sample 5"
 ARGS ?=
 
-.PHONY: download dataset test lint
+.PHONY: download dataset eda test lint
 
 download:
 	python -m scripts.download
 
 dataset:
 	python -m scripts.build_dataset
+
+eda:
+	python -m scripts.eda $(ARGS)
 
 test:
 	python -m pytest
