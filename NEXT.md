@@ -1,3 +1,4 @@
-next: port the dataset build to house style (src/datatools + tests,
-parquet + manifest.csv.gz), then the eval harness (metrics, temporal
-split, floors). Day-3 bar = the keyword floor's macro-F1.
+next: day 3 — TF-IDF + logistic regression (plain build first, then
+the measured experiments), the cost meter that every arm reports
+through, and the BM25 voting arm. Bar to beat: keyword floor 0.4144
+val macro-F1. Watch Y02A: keywords barely see it (recall 0.039).
