@@ -32,6 +32,13 @@ model:
   min_df: 5                 # a term must appear in 5+ abstracts to count
   max_iter: 1000            # lbfgs cap; it converges well before this
 
+# BM25 nearest-neighbour voting, the retrieval baseline. Textbook
+# k1/b constants live in the module; the neighbourhood is the tunable
+# (--neighbors overrides per run).
+bm25:
+  min_df: 5
+  neighbors: 11             # val winner of 11/25/51 (.7086/.7010/.6851)
+
 # The eight classes are the CPC Y02 subclasses: climate-mitigation
 # technology areas, assigned by patent examiners. The label is the
 # patent's single Y02 subclass; patents carrying more than one distinct

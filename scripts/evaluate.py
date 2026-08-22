@@ -14,10 +14,12 @@ from src.datatools.config import load_config
 from src.datatools.loading import corpus_split
 from src.metrics.costs import measure
 from src.metrics.scores import per_class, summary
+from src.models.bm25 import BM25Voter
 from src.models.tfidf_logreg import ARMS, build
 from src.baselines.floors import keyword_rules, majority, stratified
 
 SEED = 0
+MODEL_ARMS = ARMS + ("bm25",)
 
 
 def floor_predictions(train_labels: pd.Series,
@@ -30,18 +32,31 @@ def floor_predictions(train_labels: pd.Series,
     }
 
 
+def _builder(arm: str, config: dict, train: pd.DataFrame) -> tuple:
+    """Name one arm and close over its training call."""
+    if arm == "bm25":
+        settings = config["bm25"]
+
+        def fit() -> BM25Voter:
+            return BM25Voter(
+                settings["min_df"], settings["neighbors"]).fit(
+                train["abstract"], train["label"])
+        return f"bm25-k{settings['neighbors']}", fit
+
+    def fit():
+        return build(config["model"], arm).fit(
+            train["abstract"], train["label"])
+    return f"tfidf-{arm}", fit
+
+
 def model_predictions(arms: list[str], config: dict,
                       train: pd.DataFrame,
                       texts: pd.Series) -> tuple[dict, dict]:
     predictions, costs = {}, {}
     for arm in arms:
-        prediction, cost = measure(
-            lambda arm=arm: build(config, arm).fit(
-                train["abstract"], train["label"]),
-            lambda model: model.predict(texts),
-            len(texts))
-        predictions[f"tfidf-{arm}"] = prediction
-        costs[f"tfidf-{arm}"] = cost
+        name, fit = _builder(arm, config, train)
+        predictions[name], costs[name] = measure(
+            fit, lambda model: model.predict(texts), len(texts))
     return predictions, costs
 
 
@@ -60,11 +75,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("val", "test"),
                         default="val")
-    parser.add_argument("--model", nargs="+", choices=ARMS,
+    parser.add_argument("--model", nargs="+", choices=MODEL_ARMS,
                         metavar="ARM", default=(),
                         help="arms to train and score: "
-                             f"{', '.join(ARMS)} (minutes each, "
-                             "so opt-in)")
+                             f"{', '.join(MODEL_ARMS)} (minutes "
+                             "each, so opt-in)")
+    parser.add_argument("--neighbors", type=int, default=None,
+                        help="override bm25 neighbourhood size")
     parser.add_argument("--detail", action="store_true",
                         help="print the per-class table of every "
                              "scored approach")
@@ -74,13 +91,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     config = load_config()
+    if args.neighbors:
+        config["bm25"]["neighbors"] = args.neighbors
     dataset, sets = corpus_split(config)
     train = dataset[sets["train"]]
     rows = dataset[sets[args.split]]
 
     predictions = floor_predictions(train["label"], rows)
     modeled, costs = model_predictions(
-        args.model, config["model"], train, rows["abstract"])
+        args.model, config, train, rows["abstract"])
     predictions.update(modeled)
     print(f"{args.split}: {len(rows)} patents, "
           f"train: {len(train)} patents")
