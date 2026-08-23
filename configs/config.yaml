@@ -39,6 +39,19 @@ bm25:
   min_df: 5
   neighbors: 11             # val winner of 11/25/51 (.7086/.7010/.6851)
 
+# The transformer arm: DistilBERT, the canonical small transformer
+# (choice justified in the week plan). max_length 192 truncates 10.4%
+# of abstracts (measured; 128 would truncate 58%). The training
+# subsample is measured on val, not guessed; 0 means the full set.
+transformer:
+  model_name: distilbert-base-uncased
+  max_length: 192
+  batch_size: 32
+  learning_rate: 3.0e-5
+  epochs: 1
+  train_subsample: 20000
+  seed: 0
+
 # The eight classes are the CPC Y02 subclasses: climate-mitigation
 # technology areas, assigned by patent examiners. The label is the
 # patent's single Y02 subclass; patents carrying more than one distinct

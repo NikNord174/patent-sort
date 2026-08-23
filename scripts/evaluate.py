@@ -16,10 +16,11 @@ from src.metrics.costs import measure
 from src.metrics.scores import per_class, summary
 from src.models.bm25 import BM25Voter
 from src.models.tfidf_logreg import ARMS, build
+from src.models.transformer import TransformerClassifier
 from src.baselines.floors import keyword_rules, majority, stratified
 
 SEED = 0
-MODEL_ARMS = ARMS + ("bm25",)
+MODEL_ARMS = ARMS + ("bm25", "distilbert")
 
 
 def floor_predictions(train_labels: pd.Series,
@@ -42,6 +43,16 @@ def _builder(arm: str, config: dict, train: pd.DataFrame) -> tuple:
                 settings["min_df"], settings["neighbors"]).fit(
                 train["abstract"], train["label"])
         return f"bm25-k{settings['neighbors']}", fit
+
+    if arm == "distilbert":
+        settings = config["transformer"]
+
+        def fit() -> TransformerClassifier:
+            return TransformerClassifier(
+                settings, config["classes"]).fit(
+                train["abstract"], train["label"])
+        size = settings["train_subsample"] or "full"
+        return f"distilbert-{size}", fit
 
     def fit():
         return build(config["model"], arm).fit(
@@ -82,6 +93,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                              "each, so opt-in)")
     parser.add_argument("--neighbors", type=int, default=None,
                         help="override bm25 neighbourhood size")
+    parser.add_argument("--subsample", type=int, default=None,
+                        help="override transformer training subsample "
+                             "(0 = full training set)")
     parser.add_argument("--detail", action="store_true",
                         help="print the per-class table of every "
                              "scored approach")
@@ -93,6 +107,8 @@ def main() -> None:
     config = load_config()
     if args.neighbors:
         config["bm25"]["neighbors"] = args.neighbors
+    if args.subsample is not None:
+        config["transformer"]["train_subsample"] = args.subsample
     dataset, sets = corpus_split(config)
     train = dataset[sets["train"]]
     rows = dataset[sets[args.split]]
