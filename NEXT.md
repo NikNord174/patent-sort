@@ -1,6 +1,8 @@
-next: day 4 — the transformer (small model on MPS, subsample
-measured, choice justified) and the calibration port (reliability,
-ECE, temperature) covering both the transformer's probabilities and
-BM25's vote shares. Classical results stand: tfidf-plain 0.7459 val
-macro-F1 (the bar), bm25-k11 0.7086, weights 0.7287 - losers by
-measurement. Cost meter wraps every arm.
+next (ship-day morning, idle machine first): re-time 20k and 50k
+under the dynamic-padding code, then calibrate --arms distilbert at
+the pinned 100k (~70 min total). Then ship: single test run (floors,
+tfidf-plain, bm25-k11, distilbert-100k), final cost table, Dutch
+figure, confusion matrix, README, audit, push, post 3 draft.
+Sweep verdict already in: 20k 0.6963 / 50k 0.7598 / 100k 0.7735 vs
+tfidf 0.7459 - transformer passes at a fifth of the data; full rung
+killed by memory (reported as limitation).

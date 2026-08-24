@@ -7,7 +7,7 @@ the Mac GPU (MPS) when reachable.
 import numpy as np
 import pandas as pd
 import torch
-from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.data import DataLoader
 from transformers import (
     AutoModelForSequenceClassification, AutoTokenizer)
 
@@ -51,11 +51,19 @@ class TransformerClassifier:
         return AutoModelForSequenceClassification.from_pretrained(
             self.config["model_name"], num_labels=len(self.classes))
 
-    def _encoded(self, texts: pd.Series) -> tuple:
+    def _encoded(self, texts: tuple) -> tuple:
+        # Per-batch dynamic padding: memory stays batch-sized (the
+        # 100k run died of memory when everything was tokenized up
+        # front) and short batches skip the padding compute
         batch = self.tokenizer(
-            list(texts), truncation=True, padding="max_length",
+            list(texts), truncation=True, padding=True,
             max_length=self.config["max_length"], return_tensors="pt")
         return batch["input_ids"], batch["attention_mask"]
+
+    def _train_batch(self, rows: list) -> tuple:
+        texts, labels = zip(*rows)
+        ids, mask = self._encoded(texts)
+        return ids, mask, torch.tensor(labels)
 
     def fit(self, texts: pd.Series,
             labels: pd.Series) -> "TransformerClassifier":
@@ -65,13 +73,12 @@ class TransformerClassifier:
         torch.manual_seed(config["seed"])
         factory = self.factory or self._pretrained
         model = factory().to(self.device).train()
-        ids, mask = self._encoded(texts)
-        truth = torch.tensor(
-            pd.Index(self.classes).get_indexer(labels))
+        truth = pd.Index(self.classes).get_indexer(labels)
         loader = DataLoader(
-            TensorDataset(ids, mask, truth),
+            list(zip(texts.tolist(), truth.tolist())),
             batch_size=config["batch_size"], shuffle=True,
-            generator=torch.Generator().manual_seed(config["seed"]))
+            generator=torch.Generator().manual_seed(config["seed"]),
+            collate_fn=self._train_batch)
         optimizer = torch.optim.AdamW(
             model.parameters(), lr=config["learning_rate"])
         for _ in range(config["epochs"]):
@@ -87,9 +94,9 @@ class TransformerClassifier:
         return self
 
     def predict_logits(self, texts: pd.Series) -> np.ndarray:
-        ids, mask = self._encoded(texts)
-        loader = DataLoader(TensorDataset(ids, mask),
-                            batch_size=self.config["batch_size"])
+        loader = DataLoader(texts.tolist(),
+                            batch_size=self.config["batch_size"],
+                            collate_fn=self._encoded)
         rows = []
         with torch.no_grad():
             for batch_ids, batch_mask in loader:

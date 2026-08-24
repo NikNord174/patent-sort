@@ -49,7 +49,10 @@ transformer:
   batch_size: 32
   learning_rate: 3.0e-5
   epochs: 1
-  train_subsample: 20000
+  # Sweep on val: 20k 0.6963, 50k 0.7598, 100k 0.7735 (macro-F1);
+  # the full-corpus rung was killed twice by memory pressure on the
+  # training laptop - reported as a limitation, trend flattening
+  train_subsample: 100000
   seed: 0
 
 # The eight classes are the CPC Y02 subclasses: climate-mitigation

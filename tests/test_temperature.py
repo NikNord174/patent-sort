@@ -34,6 +34,14 @@ def test_fit_softens_overconfident_logits() -> None:
     assert fit(logits, labels, CLASSES) > 1.5
 
 
+def test_scaling_never_changes_the_prediction() -> None:
+    rng = np.random.default_rng(2)
+    logits = rng.normal(size=(100, 4))
+    for value in (0.3, 1.0, 3.5):
+        assert (scaled(logits, value).argmax(axis=1)
+                == logits.argmax(axis=1)).all()
+
+
 def test_fit_is_near_one_for_honest_logits() -> None:
     rng = np.random.default_rng(1)
     logits = rng.normal(size=(500, 2))
