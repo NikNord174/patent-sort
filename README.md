@@ -61,6 +61,36 @@ overconfident, temperature scaling fixes it" story refuted itself:
 the fitted temperature came out at 1.04 ≈ 1, so raw probabilities
 ship. Curves under `docs/`.
 
+## The epilogue: patents from the future
+
+After the test year was spent, both shipped models were scored once
+on 30,494 patents granted 2025-01 to 2026-06 — data that did not
+exist when every decision above was frozen, drawn from the USPTO
+Open Data Portal (a different source and parser than the corpus,
+deliberately), with the family-abstract rule applied forward: 5,104
+epilogue patents carried an abstract already granted in 2010–2024
+and were dropped.
+
+| model | val 2023 | test 2024 | epilogue 2025–26 |
+|---|---|---|---|
+| tfidf-plain | 0.7459 | 0.7344 | 0.7376 |
+| distilbert-100k | 0.7735 | 0.7655 | **0.7736** |
+
+No decay. The transformer scores on four-years-later patents what
+it scored on validation, and its margin holds. The planned
+"retrain on 2023–24 and measure what recency buys" follow-up was
+conditioned on observing decay, so it does not run — there is
+nothing to recover.
+
+The byproduct is its own finding: the *labels* move even when the
+models don't. The frozen 12/2024 release knew 28,868 patents
+granted in 2024 with a Y02 tag; the 2026-08 master file knows
+30,759 — **+6.6% of the ground truth arrived in the twenty months
+after the snapshot**, because examiners keep reclassifying after
+grant. Rebuild with `make` targets plus `scripts/build_epilogue.py`
+and `scripts/score_epilogue.py` (needs the ODP files, see the
+script docstrings).
+
 ## Three ways this score could have lied
 
 - **Family abstracts.** Patent families reuse the parent's abstract
