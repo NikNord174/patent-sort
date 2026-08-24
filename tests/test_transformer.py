@@ -50,6 +50,20 @@ def test_subsampled_is_joint_and_seeded() -> None:
 
 @pytest.mark.skipif(not tokenizer_cached(),
                     reason="tokenizer not in the local cache")
+def test_checkpoint_round_trip(tmp_path) -> None:
+    fitted = TransformerClassifier(
+        CONFIG, CLASSES, model_factory=tiny_model)
+    fitted.fit(TEXTS, LABELS)
+    path = tmp_path / "weights.pt"
+    fitted.save(path)
+    loaded = TransformerClassifier(
+        CONFIG, CLASSES, model_factory=tiny_model).load(path)
+    assert np.allclose(fitted.predict_logits(TEXTS),
+                       loaded.predict_logits(TEXTS), atol=1e-4)
+
+
+@pytest.mark.skipif(not tokenizer_cached(),
+                    reason="tokenizer not in the local cache")
 def test_fit_and_predict_end_to_end() -> None:
     # A tiny random-weight model exercises the full loop offline
     model = TransformerClassifier(

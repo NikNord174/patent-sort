@@ -7,6 +7,7 @@ scores steer a decision. Model arms report their measured costs.
 """
 import sys
 import argparse
+from pathlib import Path
 
 import pandas as pd
 
@@ -46,11 +47,18 @@ def _builder(arm: str, config: dict, train: pd.DataFrame) -> tuple:
 
     if arm == "distilbert":
         settings = config["transformer"]
+        checkpoint = settings.get("checkpoint")
 
         def fit() -> TransformerClassifier:
-            return TransformerClassifier(
-                settings, config["classes"]).fit(
-                train["abstract"], train["label"])
+            model = TransformerClassifier(settings, config["classes"])
+            if checkpoint and Path(checkpoint).exists():
+                # The exam reuses the once-fitted weights: a killed
+                # run costs one fit at most, never twice
+                return model.load(checkpoint)
+            model.fit(train["abstract"], train["label"])
+            if checkpoint:
+                model.save(checkpoint)
+            return model
         size = settings["train_subsample"] or "full"
         return f"distilbert-{size}", fit
 
@@ -99,6 +107,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--detail", action="store_true",
                         help="print the per-class table of every "
                              "scored approach")
+    parser.add_argument("--checkpoint", default=None,
+                        help="path to reuse (or create) fitted "
+                             "transformer weights")
+    parser.add_argument("--save", action="store_true",
+                        help="write predictions to "
+                             "data/predictions_<split>.parquet for "
+                             "the figure scripts")
     return parser.parse_args(argv)
 
 
@@ -109,6 +124,8 @@ def main() -> None:
         config["bm25"]["neighbors"] = args.neighbors
     if args.subsample is not None:
         config["transformer"]["train_subsample"] = args.subsample
+    if args.checkpoint:
+        config["transformer"]["checkpoint"] = args.checkpoint
     dataset, sets = corpus_split(config)
     train = dataset[sets["train"]]
     rows = dataset[sets[args.split]]
@@ -121,6 +138,23 @@ def main() -> None:
           f"train: {len(train)} patents")
     table = score_table(predictions, rows["label"], costs)
     print(table.round(4).to_string(na_rep=""))
+    if args.save:
+        path = Path(f"data/predictions_{args.split}.parquet")
+        if path.exists():
+            # Merge, so arms can be scored in separate runs and a
+            # killed run only costs its own arm
+            saved = pd.read_parquet(path)
+            if not (saved["patent_id"].to_numpy()
+                    == rows["patent_id"].to_numpy()).all():
+                raise ValueError(f"{path} rows do not match the split")
+        else:
+            saved = pd.DataFrame({
+                "patent_id": rows["patent_id"].to_numpy(),
+                "actual": rows["label"].to_numpy()})
+        for name, predicted in predictions.items():
+            saved[name] = predicted
+        saved.to_parquet(path, index=False)
+        print(f"saved {path}: {list(saved.columns)}")
     if args.detail:
         for name, predicted in predictions.items():
             print(f"\n== {name} ==")

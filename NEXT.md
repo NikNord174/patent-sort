@@ -1,8 +1,7 @@
-next (ship-day morning, idle machine first): re-time 20k and 50k
-under the dynamic-padding code, then calibrate --arms distilbert at
-the pinned 100k (~70 min total). Then ship: single test run (floors,
-tfidf-plain, bm25-k11, distilbert-100k), final cost table, Dutch
-figure, confusion matrix, README, audit, push, post 3 draft.
-Sweep verdict already in: 20k 0.6963 / 50k 0.7598 / 100k 0.7735 vs
-tfidf 0.7459 - transformer passes at a fifth of the data; full rung
-killed by memory (reported as limitation).
+next: the 2025–26 epilogue (spec in the vault week plan): extract
+Y02 grants from data/odp/ (MCF labels + weekly ipgb abstracts,
+maturity cap by measured tag density, forward-leakage dedup), score
+the shipped checkpoint (data/distilbert_100k.pt) and tfidf-plain on
+it once. Then post 3 (Wed 10:00 CET). Retrained-through-2024 arm
+only if the epilogue shows substantial decay. Byproduct: 2024 Y02
+counts, frozen release vs 2026-08 MCF = post-grant label drift.

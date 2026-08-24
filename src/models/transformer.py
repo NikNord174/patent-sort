@@ -93,6 +93,19 @@ class TransformerClassifier:
         self.model = model.eval()
         return self
 
+    def save(self, path) -> None:
+        """Write the fitted weights; the config stays the recipe."""
+        torch.save(self.model.state_dict(), path)
+
+    def load(self, path) -> "TransformerClassifier":
+        """Rebuild the model from saved weights, skipping the fit."""
+        factory = self.factory or self._pretrained
+        model = factory()
+        model.load_state_dict(
+            torch.load(path, map_location="cpu"))
+        self.model = model.to(self.device).eval()
+        return self
+
     def predict_logits(self, texts: pd.Series) -> np.ndarray:
         loader = DataLoader(texts.tolist(),
                             batch_size=self.config["batch_size"],
