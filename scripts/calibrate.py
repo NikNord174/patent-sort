@@ -3,9 +3,7 @@
 --arms classical: tfidf-plain probabilities and BM25 vote shares.
 --arms distilbert: the transformer's probabilities, raw and after
 temperature scaling fitted on the same split. Each group prints ECE
-and reliability tables and saves its curves under docs/. Validation
-is the default split; test is spent the moment its scores steer a
-decision.
+and reliability tables and saves its curves under docs/.
 """
 import sys
 import argparse

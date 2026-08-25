@@ -39,10 +39,8 @@ def build(raw_dir: Path, classes: list[str],
     frame = pd.DataFrame(rows, columns=DATASET_COLUMNS).sort_values(
         ["grant_date", "patent_id"], ignore_index=True)
     with_text = len(frame)
-    # Patent families reuse the parent's abstract verbatim, and 20.2%
-    # of test-year patents carried text already granted earlier - a
-    # memory test, not generalization. Keep the earliest grant of each
-    # family; the frame is date-sorted, so "first" is earliest.
+    # Families reuse the parent's abstract verbatim; the frame is
+    # date-sorted, so "first" keeps the earliest grant
     frame = frame.drop_duplicates("abstract", ignore_index=True)
     # y02 = multi_subclass + outside_window + missing + duplicate + kept
     stats.update({

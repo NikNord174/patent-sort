@@ -1,11 +1,8 @@
 """BM25 nearest-neighbour voting over the training corpus.
 
-Each query abstract retrieves its k highest-BM25 training patents;
-they vote, and the winning share doubles as the confidence. The
-scorer is vectorized: document weights are precomputed once into a
-sparse matrix, and queries score against every document in one
-sparse product per batch - a per-document Python loop would take
-hours at this corpus size.
+The k most similar training patents vote; the winning share is the
+confidence. Document weights are precomputed into a sparse matrix
+and queries are scored in batched sparse products.
 """
 import numpy as np
 import pandas as pd

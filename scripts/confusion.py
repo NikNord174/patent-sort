@@ -29,7 +29,7 @@ def diagram(shares: pd.DataFrame, path: Path) -> None:
     for row in range(len(shares)):
         for col in range(len(shares)):
             value = shares.iat[row, col]
-            # Skip near-zero cells: a grid of 0.00 buries the story
+            # Skip near-zero cells to keep the grid readable
             if value < 0.005:
                 continue
             axes.text(col, row, f"{value:.2f}", ha="center",

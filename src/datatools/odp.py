@@ -1,11 +1,8 @@
 """Parse the USPTO Open Data Portal products for the epilogue.
 
-The corpus mirror ends at 2024-12-31; later grants come from two ODP
-products: the CPC Master Classification File (grant dates and the
-current CPC view - Y02 tags arrive in sweeps after grant, so the
-at-issue weekly XML cannot label) and the weekly grant bibliographic
-XML (abstracts). Both formats differ from PatentsView, hence
-parsers separate from tables.py.
+Labels and grant dates come from the CPC Master Classification File:
+Y02 tags are largely assigned after grant, so the at-issue weekly
+XML cannot label. Abstracts come from the weekly bibliographic XML.
 """
 import re
 import statistics
@@ -79,9 +76,8 @@ def best_weeklies(directory: Path) -> list[Path]:
 def weekly_abstracts(path: Path, wanted: set) -> Iterator[tuple]:
     """Yield (patent_id, abstract) for wanted ids from one weekly.
 
-    The file concatenates thousands of standalone XML documents, so
-    it is split on the declarations; a cheap id check skips the full
-    parse for the ~95% of grants that carry no Y02 label.
+    The file concatenates standalone XML documents, split on their
+    declarations; a cheap id check skips parsing unwanted grants.
     """
     with zipfile.ZipFile(path) as archive:
         inner = next(name for name in archive.namelist()
@@ -94,8 +90,7 @@ def weekly_abstracts(path: Path, wanted: set) -> Iterator[tuple]:
         try:
             root = ElementTree.fromstring("<?xml " + chunk)
         except ElementTree.ParseError:
-            # A DTD-only entity the parser cannot resolve: counted
-            # by the caller as a missing abstract
+            # Unresolvable DTD entity: the caller counts it missing
             continue
         for node in root.iter("abstract"):
             abstract = " ".join("".join(node.itertext()).split())

@@ -1,9 +1,8 @@
 """Draw where Dutch companies sit in the climate-tech patent map.
 
 Joins the corpus labels with PatentsView assignees and their
-countries, compares the class mix of NL-assigned patents against the
-whole corpus, prints the top Dutch organizations, and saves the
-figure to docs/dutch_climate.png.
+countries, prints the top Dutch organizations, and saves the four
+Dutch figures under docs/.
 """
 import sys
 from pathlib import Path
@@ -12,12 +11,14 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
+from scipy.interpolate import PchipInterpolator
 
 from src.datatools.config import RAW_DIR, load_config
 from src.datatools.loading import read_corpus
 from src.datatools.tables import stream_tsv
 from src.figures.style import (
-    BLUE, GRAY, INK, MUTED, readable, style)
+    BLUE, GRAY, INK, MUTED, ORANGE, DARKGRAY, CLASS_NAMES,
+    readable, style)
 
 FIGURE_PATH = Path("docs/dutch_climate.png")
 LINKEDIN_PATH = Path("docs/dutch_climate_li.png")
@@ -101,10 +102,7 @@ def _spread(values: dict, gap: float) -> dict:
 
 def composition_diagram(shares: pd.DataFrame, total_nl: int,
                         path: Path) -> None:
-    """The world's mix vs the Dutch mix as two 100% columns, every
-    segment connected; the Buildings wedge balloons at the base."""
-    from src.figures.style import CLASS_NAMES, DARKGRAY, ORANGE
-
+    """Draw the world's and the Dutch class mix as two 100% columns."""
     # Buildings anchors the base; Energy and Transport are kept
     # apart so the two orange segments never touch
     stack = ["Y02B", "Y02E", "Y02D", "Y02T", "Y02P", "Y02A",
@@ -225,10 +223,7 @@ WAVE_COMPANIES = {
 
 
 def waves_diagram(dutch: pd.DataFrame, path: Path) -> None:
-    """Yearly output of the top Dutch patenters: the Philips
-    dynasty passes the torch through its renames and spin-offs."""
-    from scipy.interpolate import PchipInterpolator
-
+    """Draw yearly output of the top Dutch assignees as waves."""
     years = np.arange(2010, 2025)
     dense = np.linspace(2010, 2024, 320)
     with plt.rc_context(TYPEFACE):

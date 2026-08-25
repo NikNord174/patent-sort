@@ -1,8 +1,7 @@
-"""Measure what one approach costs, alongside its predictions.
+"""Measure what one model arm costs, alongside its predictions.
 
-Training wall-clock, prediction rate, peak Python-side memory and
-pickled artifact size, recorded the same way for every arm so the
-final table compares like with like.
+Training wall-clock, prediction rate, peak traced memory and pickled
+artifact size, recorded identically for every arm.
 """
 import pickle
 import time
@@ -14,10 +13,8 @@ from typing import Callable
 def measure(fit: Callable, predict: Callable, count: int) -> tuple:
     """Run fit then predict, recording cost next to the result.
 
-    tracemalloc sees allocations registered with Python (numpy
-    included), so the peak understates C-library scratch space; the
-    same blind spot applies to every arm, which is what the
-    comparison needs.
+    tracemalloc misses C-library scratch space; the blind spot is
+    the same for every arm.
 
     Args:
         fit (Callable): Trains and returns the model.

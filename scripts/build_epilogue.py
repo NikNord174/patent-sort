@@ -1,11 +1,9 @@
 """Build the 2025-26 epilogue holdout from the ODP products.
 
-Spec lives in the week-plan note: labels and dates from the CPC
-Master Classification File (current view), abstracts from the weekly
-bibliographic files, a measured maturity cut, the single-subclass
-rule, and the forward-leakage dedup against the pinned corpus.
-Writes data/epilogue.parquet. Runs once, after the test year is
-spent.
+Labels and dates come from the CPC Master Classification File,
+abstracts from the weekly bibliographic files. Applies a measured
+maturity cut, the single-subclass rule and the abstract dedup
+against the pinned corpus, then writes data/epilogue.parquet.
 """
 import sys
 from collections import Counter, defaultdict
@@ -21,11 +19,9 @@ from src.datatools.store import write_parquet
 
 ODP_DIR = Path("data/odp")
 EPILOGUE_PATH = Path("data/epilogue.parquet")
-# Chunks from here cover every grant from 2024-01-01 on: patent
-# numbers reached ~11.86M that month, and the margin is cheap
+# Covers every grant from 2024-01-01 on, with margin
 START_NUMBER = 11_750_000
-# The frozen 12/2024 release's count of 2024 grants carrying any
-# Y02 tag (gate measurement) - the label-drift comparison baseline
+# 2024 grants with any Y02 tag in the frozen 12/2024 release
 FROZEN_2024_Y02 = 28_868
 
 

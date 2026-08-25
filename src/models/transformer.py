@@ -1,8 +1,7 @@
-"""DistilBERT with an eight-way head, the transformer arm.
+"""Fine-tuned transformer classifier, the transformer arm.
 
-The pretrained trunk gets a fresh classification layer and the whole
-network fine-tunes for a few epochs at a gentle learning rate, on
-the Mac GPU (MPS) when reachable.
+The pretrained trunk from the config gets a fresh classification
+head and fine-tunes on MPS when available.
 """
 import numpy as np
 import pandas as pd
@@ -42,8 +41,7 @@ class TransformerClassifier:
         self.classes = np.array(classes)
         self.tokenizer = AutoTokenizer.from_pretrained(
             config["model_name"])
-        # None (not a lambda): the fitted object must stay picklable
-        # for the cost meter's artifact-size measurement
+        # A default lambda here would break pickling the fitted model
         self.factory = model_factory
         self.device = pick_device()
 
@@ -52,9 +50,7 @@ class TransformerClassifier:
             self.config["model_name"], num_labels=len(self.classes))
 
     def _encoded(self, texts: tuple) -> tuple:
-        # Per-batch dynamic padding: memory stays batch-sized (the
-        # 100k run died of memory when everything was tokenized up
-        # front) and short batches skip the padding compute
+        # Per-batch tokenization keeps memory flat at corpus scale
         batch = self.tokenizer(
             list(texts), truncation=True, padding=True,
             max_length=self.config["max_length"], return_tensors="pt")
@@ -120,8 +116,6 @@ class TransformerClassifier:
         return np.concatenate(rows)
 
     def predict_proba(self, texts: pd.Series) -> np.ndarray:
-        # Softmax at temperature 1: the scaling machinery is shared
-        # with the calibration step
         return scaled(self.predict_logits(texts), 1.0)
 
     def predict(self, texts: pd.Series) -> np.ndarray:

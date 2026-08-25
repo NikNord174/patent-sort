@@ -1,9 +1,8 @@
 """Score the floors and any requested model arms on one split.
 
-Scores majority, stratified and keyword-rule floors and, with
---model, TF-IDF arms on the validation or test set of the temporal
-split. Validation is the default; test is spent the moment its
-scores steer a decision. Model arms report their measured costs.
+Scores the majority, stratified and keyword-rule floors and, with
+--model, the trained arms on the validation or test set. Model arms
+report their measured costs. Validation is the default split.
 """
 import sys
 import argparse
@@ -52,8 +51,6 @@ def _builder(arm: str, config: dict, train: pd.DataFrame) -> tuple:
         def fit() -> TransformerClassifier:
             model = TransformerClassifier(settings, config["classes"])
             if checkpoint and Path(checkpoint).exists():
-                # The exam reuses the once-fitted weights: a killed
-                # run costs one fit at most, never twice
                 return model.load(checkpoint)
             model.fit(train["abstract"], train["label"])
             if checkpoint:
@@ -141,8 +138,7 @@ def main() -> None:
     if args.save:
         path = Path(f"data/predictions_{args.split}.parquet")
         if path.exists():
-            # Merge, so arms can be scored in separate runs and a
-            # killed run only costs its own arm
+            # Merge columns so arms can be scored in separate runs
             saved = pd.read_parquet(path)
             if not (saved["patent_id"].to_numpy()
                     == rows["patent_id"].to_numpy()).all():

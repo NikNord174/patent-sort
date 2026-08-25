@@ -1,9 +1,7 @@
 """Score the shipped models once on the 2025-26 epilogue.
 
-The aging curve of models whose every decision was frozen before
-this data existed: tfidf-plain refit on the pinned training years,
-DistilBERT loaded from the shipped checkpoint. Scored once,
-reported as measured.
+Prints the aging curve per model: tfidf-plain refit on the pinned
+training years, the transformer loaded from the shipped checkpoint.
 """
 import sys
 from pathlib import Path
