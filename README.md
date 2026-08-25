@@ -56,7 +56,8 @@ training laptop and is reported as the limitation it is.
 Confidence honesty (validation ECE — expected calibration error,
 the gap between claimed confidence and delivered accuracy):
 logistic regression 0.0306 and *under*confident, BM25's raw vote
-share 0.0128, DistilBERT 0.0119 raw. The planned "transformer is
+share 0.0128, DistilBERT 0.0127 raw (the shipped checkpoint's
+number; a fresh fit wobbles by ±0.001). The planned "transformer is
 overconfident, temperature scaling fixes it" story refuted itself:
 the fitted temperature came out at 1.04 ≈ 1, so raw probabilities
 ship. Curves under `docs/`.

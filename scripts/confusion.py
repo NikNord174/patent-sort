@@ -13,16 +13,19 @@ import matplotlib.pyplot as plt
 
 from src.metrics.scores import confusion
 from src.datatools.config import load_config
+from src.figures.style import MUTED, readable
 
 PREDICTIONS_DIR = Path("data")
 
 
 def diagram(shares: pd.DataFrame, path: Path) -> None:
-    figure, axes = plt.subplots(figsize=(6.5, 6))
+    figure, axes = plt.subplots(figsize=(7, 6.4))
     axes.imshow(shares, cmap="Blues", vmin=0, vmax=1)
-    axes.set_xticks(range(len(shares)), shares.columns,
-                    rotation=45, ha="right")
-    axes.set_yticks(range(len(shares)), shares.index)
+    axes.set_xticks(range(len(shares)), readable(shares.columns),
+                    rotation=45, ha="right", fontsize=9)
+    axes.set_yticks(range(len(shares)), readable(shares.index),
+                    fontsize=9)
+    axes.tick_params(colors=MUTED, length=0)
     for row in range(len(shares)):
         for col in range(len(shares)):
             value = shares.iat[row, col]
@@ -32,8 +35,8 @@ def diagram(shares: pd.DataFrame, path: Path) -> None:
             axes.text(col, row, f"{value:.2f}", ha="center",
                       va="center", fontsize=8,
                       color="white" if value > 0.5 else "black")
-    axes.set_xlabel("predicted")
-    axes.set_ylabel("true")
+    axes.set_xlabel("predicted", fontsize=10.5, color=MUTED)
+    axes.set_ylabel("true", fontsize=10.5, color=MUTED)
     figure.tight_layout()
     path.parent.mkdir(exist_ok=True)
     figure.savefig(path, dpi=150)

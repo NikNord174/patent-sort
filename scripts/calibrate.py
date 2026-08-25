@@ -22,6 +22,7 @@ from src.datatools.config import load_config
 from src.datatools.loading import corpus_split
 from src.metrics.calibration import ece, reliability_table
 from src.models import temperature
+from src.figures.style import BLUE, MUTED, SPINE, style
 
 CLASSICAL_FIGURE = Path("docs/reliability_classical.png")
 TRANSFORMER_FIGURE = Path("docs/reliability_transformer.png")
@@ -29,18 +30,21 @@ TRANSFORMER_FIGURE = Path("docs/reliability_transformer.png")
 
 def diagram(tables: dict, path: Path) -> None:
     figure, axes = plt.subplots(figsize=(5, 5))
-    axes.plot([0, 1], [0, 1], linestyle="--", color="0.6",
-              label="perfectly calibrated")
+    axes.plot([0, 1], [0, 1], linestyle="--", color=SPINE,
+              linewidth=1.2, label="perfectly calibrated")
     for (name, table), color in zip(
-            tables.items(), ("tab:blue", "tab:orange")):
+            tables.items(), (BLUE, "#1a1a19")):
         axes.plot(table["confidence"], table["accuracy"],
-                  marker="o", color=color, label=name)
-    axes.set_xlabel("claimed confidence")
-    axes.set_ylabel("actual accuracy")
+                  marker="o", markersize=4.5, linewidth=1.8,
+                  color=color, label=name)
+    axes.set_xlabel("claimed confidence", fontsize=10.5, color=MUTED)
+    axes.set_ylabel("actual accuracy", fontsize=10.5, color=MUTED)
     axes.set_xlim(0, 1)
     axes.set_ylim(0, 1)
-    axes.grid(color="0.9")
-    axes.legend(loc="upper left")
+    axes.legend(loc="upper left", frameon=False, fontsize=9.5,
+                labelcolor=MUTED)
+    style(axes)
+    axes.grid(axis="x", color="#e6e5e0", linewidth=0.8)
     figure.tight_layout()
     path.parent.mkdir(exist_ok=True)
     figure.savefig(path, dpi=150)
@@ -80,8 +84,12 @@ def transformer_curves(config: dict, train: pd.DataFrame,
                        rows: pd.DataFrame,
                        actual: np.ndarray) -> dict:
     model = TransformerClassifier(
-        config["transformer"], config["classes"]).fit(
-        train["abstract"], train["label"])
+        config["transformer"], config["classes"])
+    checkpoint = config["transformer"].get("checkpoint")
+    if checkpoint and Path(checkpoint).exists():
+        model.load(checkpoint)
+    else:
+        model.fit(train["abstract"], train["label"])
     logits = model.predict_logits(rows["abstract"])
     # Temperature rescales confidence only: argmax, and therefore
     # accuracy, cannot change
@@ -108,12 +116,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--arms", nargs="+",
                         choices=("classical", "distilbert"),
                         default=("classical",))
+    parser.add_argument("--checkpoint", default=None,
+                        help="reuse fitted transformer weights")
     return parser.parse_args(argv)
 
 
 def main() -> None:
     args = parse_args()
     config = load_config()
+    if args.checkpoint:
+        config["transformer"]["checkpoint"] = args.checkpoint
     dataset, sets = corpus_split(config)
     train = dataset[sets["train"]]
     rows = dataset[sets[args.split]]
