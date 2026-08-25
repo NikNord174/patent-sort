@@ -183,24 +183,28 @@ def composition_diagram(shares: pd.DataFrame, total_nl: int,
 
 def categories_diagram(by_class: pd.Series, path: Path) -> None:
     """The Dutch slice alone: patent counts per technology."""
-    order = by_class.sort_values(ascending=False)
-    figure, axes = plt.subplots(figsize=(9, 4.8))
-    axes.bar(np.arange(len(order)), order, width=0.62, color=BLUE)
-    for position, count in enumerate(order):
-        axes.text(position, count + 14, f"{count:,}", ha="center",
-                  va="bottom", fontsize=10, color=INK,
-                  fontweight="bold")
-    axes.set_xticks(np.arange(len(order)), readable(order.index),
-                    fontsize=9.5)
-    axes.set_ylabel("Dutch-assigned patents, 2010–2024",
-                    fontsize=10.5, color=MUTED)
-    axes.set_title("Dutch climate patents by technology",
-                   fontsize=14, color=INK, fontweight="bold",
-                   loc="left", pad=14)
-    style(axes)
-    figure.tight_layout()
-    path.parent.mkdir(exist_ok=True)
-    figure.savefig(path, dpi=150)
+    with plt.rc_context(TYPEFACE):
+        order = by_class.sort_values(ascending=False)
+        figure, axes = plt.subplots(figsize=(9, 4.8))
+        axes.bar(np.arange(len(order)), order, width=0.62,
+                 color=BLUE)
+        for position, count in enumerate(order):
+            axes.text(position, count + 14, f"{count:,}",
+                      ha="center", va="bottom", fontsize=10.5,
+                      color=INK, fontweight="bold")
+        axes.set_xticks(np.arange(len(order)),
+                        readable(order.index), fontsize=10)
+        axes.set_ylabel("patents, 2010–2024", fontsize=11,
+                        color=MUTED)
+        axes.set_title(
+            "Dutch climate patents at the US patent office",
+            fontsize=15, color=INK, fontweight="bold", loc="left",
+            pad=16)
+        style(axes)
+        axes.tick_params(colors=MUTED, labelsize=10.5, length=0)
+        figure.tight_layout()
+        path.parent.mkdir(exist_ok=True)
+        figure.savefig(path, dpi=150)
 
 
 # Philips-family curves share a blue ramp (one lab, four names);
